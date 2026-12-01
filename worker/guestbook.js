@@ -221,7 +221,9 @@ https://messages.rileycaink.com/admin
     const deleteMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)$/);
     if (deleteMatch && request.method === "DELETE") {
       if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
-      await env.GUESTBOOK_DB.prepare("DELETE FROM messages WHERE id = ?").bind(Number(deleteMatch[1])).run();
+      const messageId = Number(deleteMatch[1]);
+      await env.GUESTBOOK_DB.prepare("DELETE FROM reactions WHERE message_id = ?").bind(messageId).run();
+      await env.GUESTBOOK_DB.prepare("DELETE FROM messages WHERE id = ?").bind(messageId).run();
       return json({ deleted: true }, 200, "https://messages.rileycaink.com");
     }
     return new Response("NOT FOUND", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
