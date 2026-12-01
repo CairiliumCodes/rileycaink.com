@@ -1,0 +1,7 @@
+name = "rileycaink-com"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[assets]
+directory = "."
+not_found_handling = "404-page"
