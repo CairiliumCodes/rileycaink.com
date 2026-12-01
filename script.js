@@ -1,6 +1,6 @@
 
 // =====================================
-// RILEYCAINK.COM
+// CAINK SYSTEMS
 // SYSTEM INTERACTION MODULE
 // =====================================
 
@@ -37,7 +37,7 @@ menuItems.forEach(item => {
 // Welcome message
 
 console.log(
-    "%cRILEYCAINK.COM",
+    "%cCAINK SYSTEMS",
     "color: #55ff55; font-size: 25px; font-weight: bold;"
 );
 
