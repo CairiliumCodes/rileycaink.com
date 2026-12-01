@@ -4,19 +4,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riley Cain</title>
+    <meta name="theme-color" content="#050805">
+
+    <title>RILEYCAINK.COM</title>
+    <meta name="description" content="You have arrived somewhere.">
 
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
 </head>
 
 <body>
 
-    <h1>Riley Caink</h1>
+    <div class="crt-overlay"></div>
 
-    <p>
-        Welcome to my little corner of the internet.
-    </p>
+    <main class="terminal">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="site-name">RILEYCAINK.COM</div>
+            <div class="status">
+                <span class="status-dot"></span>
+                SYSTEM ONLINE
+            </div>
+        </header>
+
+        <div class="separator"></div>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome">
+
+            <h1>WELCOME, USER.</h1>
+
+            <p class="subtitle">YOU HAVE ARRIVED SOMEWHERE.</p>
+
+            <!-- Little pixel-art computer creature -->
+            <div class="mascot">
+<pre>
+       .--------.
+      /  _    _  \
+     |  (o)  (o)  |
+     |     __     |
+     |  \______ / |
+      \__________/
+          |  |
+      .---|  |---.
+      |  RILEY   |
+      '----------'
+</pre>
+            </div>
+
+            <h2>I'M RILEY.</h2>
+
+            <p class="intro">
+                I HAVE NO IDEA WHY YOU ARE HERE.
+            </p>
+
+        </section>
+
+        <div class="separator"></div>
+
+        <!-- MENU -->
+        <section class="directory">
+
+            <div class="command">C:\RILEY\WEBSITE&gt; DIR</div>
+
+            <button class="menu-item" data-message="There is nothing important here. Please leave.">
+                01. NOTHING IMPORTANT
+            </button>
+
+            <button class="menu-item" data-message="Last updated: probably. Status: questionable.">
+                02. QUESTIONABLE DECISIONS
+            </button>
+
+            <button class="menu-item" data-message="ACCESS DENIED. Honestly, there wasn't anything here anyway.">
+                03. TOP SECRET (NOT REALLY)
+            </button>
+
+            <button class="menu-item" data-message="You cannot escape. You are already on the internet.">
+                04. EXIT
+            </button>
+
+        </section>
+
+        <!-- OUTPUT -->
+        <section class="output" id="output">
+            <span class="prompt">&gt;</span>
+            <span id="output-text">AWAITING USER INPUT...</span>
+        </section>
+
+        <div class="separator"></div>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© RILEY CORP. ALL RIGHTS UNRESERVED.</p>
+            <p class="small">BEST VIEWED ON A CRT MONITOR IN 1988.</p>
+            <p class="small copyright-extra">NO REFUNDS. NO WARRANTIES. NO IDEA.</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
 
 </body>
 </html>

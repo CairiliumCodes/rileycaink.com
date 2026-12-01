@@ -1,4 +1,269 @@
 
-h1 {
+/* =====================================
+   RILEYCAINK.COM
+   RETRO TERMINAL INTERFACE
+   EST. 1988 (ALLEGEDLY)
+   ===================================== */
+
+:root {
+    --background: #050805;
+    --green: #55ff55;
+    --green-dim: #38d938;
+    --green-dark: #28632c;
+    --green-muted: #17451d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--background);
+    color: var(--green);
+    font-family: "Courier New", Courier, monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    overflow-x: hidden;
+}
+
+/* CRT scanline effect */
+
+.crt-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+}
+
+/* Main container */
+
+.terminal {
+    width: 100%;
+    max-width: 650px;
+    padding: 25px;
+
+    border: 1px solid var(--green-dark);
+
+    box-shadow:
+        0 0 15px rgba(40, 255, 40, 0.04),
+        inset 0 0 25px rgba(40, 255, 40, 0.025);
+
+    animation: appear 0.8s ease;
+}
+
+/* Header */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.site-name {
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 14px;
+    text-shadow: 0 0 8px var(--green);
+}
+
+.status {
+    font-size: 11px;
+    color: var(--green-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 2s infinite;
+}
+
+/* Separators */
+
+.separator {
+    border-top: 1px solid var(--green-dark);
+    margin: 22px 0;
+}
+
+/* Welcome */
+
+.welcome {
     text-align: center;
+    padding: 20px 0;
+}
+
+h1 {
+    font-size: clamp(24px, 5vw, 34px);
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px rgba(85, 255, 85, 0.5);
+}
+
+.subtitle {
+    font-size: 11px;
+    color: var(--green-dim);
+    letter-spacing: 1px;
+    margin-top: 12px;
+}
+
+.mascot {
+    margin: 35px auto;
+    width: fit-content;
+    color: var(--green);
+    text-shadow: 0 0 10px rgba(85, 255, 85, 0.6);
+}
+
+.mascot pre {
+    font-family: "Courier New", monospace;
+    font-size: clamp(11px, 2.8vw, 16px);
+    line-height: 1.25;
+    font-weight: bold;
+}
+
+h2 {
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin-top: 10px;
+    text-shadow: 0 0 10px rgba(85, 255, 85, 0.4);
+}
+
+.intro {
+    font-size: 11px;
+    color: var(--green-dim);
+    margin-top: 12px;
+    letter-spacing: 1px;
+}
+
+/* Directory */
+
+.directory {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.command {
+    font-size: 12px;
+    color: var(--green);
+    margin-bottom: 7px;
+}
+
+.menu-item {
+    background: none;
+    border: none;
+    color: var(--green-dim);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+    color: var(--green);
+    padding-left: 12px;
+    text-shadow: 0 0 8px var(--green);
+}
+
+.menu-item:focus-visible {
+    outline: 1px solid var(--green);
+    outline-offset: 4px;
+}
+
+/* Terminal output */
+
+.output {
+    margin-top: 25px;
+    min-height: 35px;
+    font-size: 12px;
+    color: var(--green-dim);
+    line-height: 1.6;
+}
+
+.prompt {
+    color: var(--green);
+    margin-right: 8px;
+}
+
+#output-text {
+    overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--green-dim);
+    line-height: 2;
+    letter-spacing: 0.5px;
+}
+
+.small {
+    color: var(--green-dark);
+    font-size: 10px;
+}
+
+.copyright-extra {
+    margin-top: 5px;
+}
+
+/* Animations */
+
+@keyframes blink {
+    50% {
+        opacity: 0.2;
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .terminal {
+        padding: 18px;
+    }
+
+    .site-name {
+        font-size: 12px;
+    }
+
+    .menu-item {
+        font-size: 12px;
+    }
 }
