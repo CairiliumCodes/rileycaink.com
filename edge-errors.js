@@ -32,6 +32,10 @@ export default {
       return favicon();
     }
 
+    if (url.pathname === "/favicon.ico") {
+      return Response.redirect(new URL("/favicon.svg", url.origin), 302);
+    }
+
     if (host === "www.rileycaink.com") {
       const upstream = await fetch(request);
       return upstream.status === 404 ? brandedError(request) : upstream;
