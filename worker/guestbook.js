@@ -136,7 +136,7 @@ export default {
         const result = verification.ok ? await verification.json() : {success:false};
         if (result.success !== true || result.hostname !== "rileycaink.com") return json({ error: "Bot check failed. Please try again." }, 400, origin);
         const inserted = await env.GUESTBOOK_DB.prepare(
-          "INSERT INTO messages (name, message) VALUES (?, ?) RETURNING id, name, message, created_at"
+          "INSERT INTO messages (name, message, is_hidden) VALUES (?, ?, 0) RETURNING id, name, message, created_at"
         ).bind(name, message).first();
         // Notify for every submission, including messages using the owner's own name.
         ctx.waitUntil((async () => {
@@ -160,8 +160,8 @@ https://messages.rileycaink.com/admin
           }
         })());
         await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
-        // New posts are anonymous until an admin explicitly unhides the name.
-        return json({ message: { id: inserted.id, name: null, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
+        // New posts show their submitted names publicly by default. Admins can still hide them individually.
+        return json({ message: { id: inserted.id, name: inserted.name, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
       } catch {
         return json({ error: "Invalid request." }, 400, origin);
       }
