@@ -178,7 +178,7 @@ console.log(
             activeReactionMessage = null;
         }
     });
-    window.addEventListener("resize", () => { emojiPicker.style.display = "none"; activeReactionMessage = null; });
+    // Mobile keyboards trigger viewport resize events. Keep the picker open so its search field remains usable.
 
     function initialiseTurnstile() {
         if (!window.turnstile || turnstileId !== null) return;
