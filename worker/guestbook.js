@@ -84,7 +84,7 @@ export default {
     if (url.pathname === "/api/messages" && request.method === "GET") {
       if (!origin) return json({error:"Origin not allowed."},403);
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, CASE WHEN LOWER(TRIM(name)) IN ('riley', 'riley caink', 'rileycaink') THEN name ELSE NULL END AS name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
+        "SELECT id, CASE WHEN is_hidden = 0 THEN name ELSE NULL END AS name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
       ).all();
       return json({ messages: rows.results || [] }, 200, origin);
     }
@@ -154,7 +154,7 @@ https://messages.rileycaink.com/admin'
     if (url.pathname === "/admin/api/messages" && request.method === "GET") {
       if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, name, message, created_at FROM messages ORDER BY id DESC LIMIT 500"
+        "SELECT id, name, message, created_at, is_hidden FROM messages ORDER BY id DESC LIMIT 500"
       ).all();
       return json({ messages: rows.results || [] }, 200, "https://messages.rileycaink.com");
     }
