@@ -124,18 +124,17 @@ export default {
           ctx.waitUntil((async () => {
             try {
               await env.EMAIL.send({
-                from: { name: "Riley's Guestbook", email: "guestbook@rileycaink.com" },
+                from: { name: "Jarvis", email: "guestbook@rileycaink.com" },
                 to: ADMIN_EMAIL,
                 subject: "📡 New transmission recieved | rileycaink.com",
-                text: `A new message has been posted on rileycaink.com.
+                text: `Incoming signal detected from guestbook
 
-From: ${name}
+Visitor: ${name}
 
-Message:
-${message}
+Message: ${message}
 
-Manage transmissions here:
-https://messages.rileycaink.com/admin
+Investigate the payload here:
+https://messages.rileycaink.com/admin'
 `
               });
             } catch (error) {
