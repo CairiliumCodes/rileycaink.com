@@ -10,6 +10,7 @@ on:
       - "script.js"
       - "wrangler.toml"
       - ".assetsignore"
+      - "worker/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -29,3 +30,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "3f5a0b94578c41119da78f3d5a462381"
           command: deploy
+
+      - name: Deploy guestbook API
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "3f5a0b94578c41119da78f3d5a462381"
+          command: deploy --config worker/wrangler.toml
