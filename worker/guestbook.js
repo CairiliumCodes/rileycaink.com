@@ -127,36 +127,30 @@ export default {
         const inserted = await env.GUESTBOOK_DB.prepare(
           "INSERT INTO messages (name, message) VALUES (?, ?) RETURNING id, name, message, created_at"
         ).bind(name, message).first();
-        // Do not notify for posts made under the owner's usual display name.
-        // Guestbook names are self-declared, so this is a convenience filter, not identity verification.
-        const ownerNames = new Set(["riley", "riley caink", "rileycaink"]);
-        if (!ownerNames.has(name.toLocaleLowerCase("en-GB"))) {
-          ctx.waitUntil((async () => {
-            try {
-              await env.EMAIL.send({
-                from: { name: "Jarvis", email: "guestbook@rileycaink.com" },
-                to: ADMIN_EMAIL,
-                subject: "📡 New transmission recieved | rileycaink.com",
-                text: `Incoming signal detected from guestbook
+        // Notify for every submission, including messages using the owner's own name.
+        ctx.waitUntil((async () => {
+          try {
+            await env.EMAIL.send({
+              from: { name: "Jarvis", email: "guestbook@rileycaink.com" },
+              to: ADMIN_EMAIL,
+              subject: "📡 New transmission received | rileycaink.com",
+              text: `Incoming signal detected from guestbook
 
 Visitor: ${name}
 
 Message: ${message}
 
 Investigate the payload here:
-https://messages.rileycaink.com/admin'
+https://messages.rileycaink.com/admin
 `
-              });
-            } catch (error) {
-              console.error("Guestbook notification email failed:", error?.code || "UNKNOWN", error?.message || error);
-            }
-          })());
-        }
+            });
+          } catch (error) {
+            console.error("Guestbook notification email failed:", error?.code || "UNKNOWN", error?.message || error);
+          }
+        })());
         await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
-        // Only posts using the owner's display name are identified publicly.
-        // Names are self-declared, so this is not proof of identity and can be impersonated.
-        const publicName = ownerNames.has(name.toLocaleLowerCase("en-GB")) ? inserted.name : null;
-        return json({ message: { id: inserted.id, name: publicName, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
+        // New posts are anonymous until an admin explicitly unhides the name.
+        return json({ message: { id: inserted.id, name: null, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
       } catch {
         return json({ error: "Invalid request." }, 400, origin);
       }
