@@ -48,6 +48,7 @@ console.log(
 
 
 // =====================================
+// =====================================
 // GUESTBOOK // PUBLIC TRANSMISSIONS
 // =====================================
 (() => {
@@ -64,6 +65,8 @@ console.log(
     const messageList = document.getElementById("guestbook-messages");
     let turnstileId = null;
     let turnstileToken = "";
+    let pendingSubmission = null;
+    let sending = false;
 
     const setOpen = (open) => {
         drawer.classList.toggle("open", open);
@@ -114,13 +117,35 @@ console.log(
 
     function initialiseTurnstile() {
         if (!window.turnstile || turnstileId !== null) return;
-        turnstileId = window.turnstile.render("#guestbook-turnstile", {
+        turnstileId = window.turnstile.render(document.body, {
             sitekey: "0x4AAAAAAGbcae192LPwXuIk",
-            callback: token => { turnstileToken = token; },
-            "expired-callback": () => { turnstileToken = ""; },
-            "error-callback": () => { turnstileToken = ""; }
+            size: "invisible",
+            execution: "execute",
+            callback: token => {
+                turnstileToken = token;
+                if (pendingSubmission) {
+                    const submission = pendingSubmission;
+                    pendingSubmission = null;
+                    sendSubmission(submission);
+                }
+            },
+            "expired-callback": () => {
+                turnstileToken = "";
+                if (pendingSubmission) {
+                    pendingSubmission = null;
+                    feedback.textContent = "BOT CHECK EXPIRED. PLEASE TRY AGAIN.";
+                    submit.disabled = false;
+                }
+            },
+            "error-callback": () => {
+                turnstileToken = "";
+                pendingSubmission = null;
+                feedback.textContent = "BOT CHECK COULD NOT RUN. PLEASE REFRESH AND TRY AGAIN.";
+                submit.disabled = false;
+            }
         });
     }
+
     const turnstileWait = window.setInterval(() => {
         if (window.turnstile) {
             window.clearInterval(turnstileWait);
@@ -129,20 +154,9 @@ console.log(
     }, 150);
     window.setTimeout(() => window.clearInterval(turnstileWait), 15000);
 
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
-        const name = nameInput.value.trim();
-        const message = messageInput.value.trim();
-        if (!name || !message) return;
-        if (Array.from(message).length > 280) {
-            feedback.textContent = "MESSAGE TOO LONG. MAXIMUM 280 CHARACTERS.";
-            return;
-        }
-        if (!turnstileToken) {
-            feedback.textContent = "PLEASE COMPLETE THE BOT CHECK FIRST.";
-            return;
-        }
-        submit.disabled = true;
+    async function sendSubmission({ name, message }) {
+        if (!turnstileToken || sending) return;
+        sending = true;
         feedback.textContent = "TRANSMITTING...";
         try {
             const response = await fetch(API + "/api/messages", {
@@ -155,15 +169,39 @@ console.log(
             messageInput.value = "";
             counter.textContent = "0 / 280";
             feedback.textContent = "MESSAGE RECEIVED. YOU ARE NOW PART OF THE ARCHIVE.";
-            renderMessages([data.message, ...(await fetch(API + "/api/messages", { cache: "no-store" }).then(r => r.json())).messages.filter(m => m.id !== data.message.id)]);
-            turnstileToken = "";
-            if (window.turnstile && turnstileId !== null) window.turnstile.reset(turnstileId);
+            const latest = await fetch(API + "/api/messages", { cache: "no-store" }).then(r => r.json());
+            renderMessages(latest.messages || [data.message]);
         } catch (error) {
             feedback.textContent = error.message;
-            turnstileToken = "";
-            if (window.turnstile && turnstileId !== null) window.turnstile.reset(turnstileId);
         } finally {
+            turnstileToken = "";
+            sending = false;
             submit.disabled = false;
+            if (window.turnstile && turnstileId !== null) window.turnstile.reset(turnstileId);
         }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (sending || pendingSubmission) return;
+        const name = nameInput.value.trim();
+        const message = messageInput.value.trim();
+        if (!name || !message) return;
+        if (Array.from(name).length > 40) {
+            feedback.textContent = "NAME TOO LONG. MAXIMUM 40 CHARACTERS.";
+            return;
+        }
+        if (Array.from(message).length > 280) {
+            feedback.textContent = "MESSAGE TOO LONG. MAXIMUM 280 CHARACTERS.";
+            return;
+        }
+        if (turnstileId === null || !window.turnstile) {
+            feedback.textContent = "BOT CHECK IS LOADING. PLEASE TRY AGAIN IN A MOMENT.";
+            return;
+        }
+        submit.disabled = true;
+        feedback.textContent = "RUNNING QUIET BOT CHECK...";
+        pendingSubmission = { name, message };
+        window.turnstile.execute(turnstileId);
     });
 })();
