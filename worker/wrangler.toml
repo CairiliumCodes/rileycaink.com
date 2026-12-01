@@ -14,3 +14,9 @@ TURNSTILE_SITEKEY = "0x4AAAAAAGbcae192LPwXuIk"
 [[routes]]
 pattern = "messages.rileycaink.com"
 custom_domain = true
+
+# Send guestbook notifications only to the site owner.
+[[send_email]]
+name = "EMAIL"
+destination_address = "rileycaink@gmail.com"
+allowed_sender_addresses = [ "guestbook@rileycaink.com" ]
