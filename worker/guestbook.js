@@ -119,23 +119,22 @@ export default {
         ).bind(name, message).first();
         // Do not notify for posts made under the owner's usual display name.
         // Guestbook names are self-declared, so this is a convenience filter, not identity verification.
-        const ownerNames = new Set(["riley", "riley cain", "rileycain"]);
+        const ownerNames = new Set(["riley", "riley caink", "rileycaink"]);
         if (!ownerNames.has(name.toLocaleLowerCase("en-GB"))) {
           ctx.waitUntil((async () => {
             try {
               await env.EMAIL.send({
                 from: { name: "Riley's Guestbook", email: "guestbook@rileycaink.com" },
                 to: ADMIN_EMAIL,
-                subject: "New guestbook message on rileycaink.com",
+                subject: "📡 New transmission recieved | rileycaink.com",
                 text: `A new message has been posted on rileycaink.com.
 
 From: ${name}
-Date: ${inserted.created_at}
 
 Message:
 ${message}
 
-View and manage messages:
+Manage transmissions here:
 https://messages.rileycaink.com/admin
 `
               });
