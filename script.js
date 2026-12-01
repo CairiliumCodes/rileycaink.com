@@ -6,32 +6,31 @@
 
 const menuItems = document.querySelectorAll(".menu-item");
 const output = document.getElementById("output-text");
+let activeTypingTimer = null;
 
 menuItems.forEach(item => {
-
     item.addEventListener("click", () => {
-
         const message = item.dataset.message;
 
-        output.textContent = "";
+        // Cancel any previous animation before starting the next one.
+        if (activeTypingTimer !== null) {
+            clearInterval(activeTypingTimer);
+            activeTypingTimer = null;
+        }
 
+        output.textContent = "";
         let index = 0;
 
-        // Simulate terminal typing
-        const typing = setInterval(() => {
-
+        activeTypingTimer = window.setInterval(() => {
             output.textContent += message[index];
-
             index++;
 
             if (index >= message.length) {
-                clearInterval(typing);
+                clearInterval(activeTypingTimer);
+                activeTypingTimer = null;
             }
-
         }, 25);
-
     });
-
 });
 
 // Welcome message
