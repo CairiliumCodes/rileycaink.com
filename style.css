@@ -1,14 +1,14 @@
-
 /* =====================================
    RILEYCAINK.COM
-   RETRO TERMINAL INTERFACE
+   RETRO CRT TERMINAL INTERFACE
    EST. 1988 (ALLEGEDLY)
    ===================================== */
 
 :root {
-    --background: #050805;
-    --green: #55ff55;
-    --green-dim: #38d938;
+    --background: #020502;
+    --screen: #050b05;
+    --green: #75ff75;
+    --green-dim: #43c943;
     --green-dark: #28632c;
     --green-muted: #17451d;
 }
@@ -20,52 +20,63 @@
 }
 
 body {
-    background: var(--background);
+    background:
+        radial-gradient(ellipse at center, #102010 0%, #050a05 48%, #010201 100%);
     color: var(--green);
-    font-family: "Courier New", Courier, monospace;
+    font-family: "VT323", "Courier New", monospace;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 30px 20px;
     overflow-x: hidden;
+    animation: screen-flicker 7s infinite;
 }
 
-/* CRT scanline effect */
-
+/* Scanlines, glass vignette and phosphor haze */
 .crt-overlay {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 10;
-
     background: repeating-linear-gradient(
         to bottom,
-        transparent 0px,
-        rgba(0, 0, 0, 0.08) 1px,
+        transparent 0,
+        rgba(0, 0, 0, 0.12) 1px,
         transparent 2px,
         transparent 4px
     );
 }
 
-/* Main container */
+.crt-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at center,
+            transparent 48%,
+            rgba(0, 0, 0, 0.22) 78%,
+            rgba(0, 0, 0, 0.62) 125%);
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.55);
+}
 
+/* Main terminal, with subtly curved CRT-glass corners */
 .terminal {
+    position: relative;
     width: 100%;
-    max-width: 650px;
-    padding: 25px;
-
-    border: 1px solid var(--green-dark);
-
+    max-width: 680px;
+    padding: 28px;
+    border: 1px solid rgba(67, 201, 67, 0.45);
+    border-radius: 18px / 14px;
+    background: rgba(2, 8, 2, 0.68);
     box-shadow:
-        0 0 15px rgba(40, 255, 40, 0.04),
-        inset 0 0 25px rgba(40, 255, 40, 0.025);
-
+        0 0 18px rgba(40, 255, 40, 0.08),
+        0 0 65px rgba(40, 255, 40, 0.035),
+        inset 0 0 35px rgba(40, 255, 40, 0.045);
     animation: appear 0.8s ease;
 }
 
 /* Header */
-
 .header {
     display: flex;
     justify-content: space-between;
@@ -75,14 +86,15 @@ body {
 }
 
 .site-name {
+    font-family: "Share Tech Mono", monospace;
     font-weight: bold;
     letter-spacing: 2px;
-    font-size: 14px;
+    font-size: 13px;
     text-shadow: 0 0 8px var(--green);
 }
 
 .status {
-    font-size: 11px;
+    font-size: 19px;
     color: var(--green-dim);
     display: flex;
     align-items: center;
@@ -99,27 +111,32 @@ body {
 }
 
 /* Separators */
-
 .separator {
     border-top: 1px solid var(--green-dark);
     margin: 22px 0;
+    box-shadow: 0 0 5px rgba(85, 255, 85, 0.18);
 }
 
 /* Welcome */
-
 .welcome {
     text-align: center;
     padding: 20px 0;
 }
 
 h1 {
-    font-size: clamp(24px, 5vw, 34px);
-    letter-spacing: 3px;
-    text-shadow: 0 0 12px rgba(85, 255, 85, 0.5);
+    font-family: "Press Start 2P", monospace;
+    font-size: clamp(15px, 3vw, 23px);
+    line-height: 1.8;
+    letter-spacing: 0;
+    color: #a0ffa0;
+    text-shadow:
+        0 0 3px #a0ffa0,
+        0 0 9px rgba(85, 255, 85, 0.85),
+        0 0 20px rgba(85, 255, 85, 0.35);
 }
 
 .subtitle {
-    font-size: 11px;
+    font-size: 22px;
     color: var(--green-dim);
     letter-spacing: 1px;
     margin-top: 12px;
@@ -133,36 +150,36 @@ h1 {
 }
 
 .mascot pre {
-    font-family: "Courier New", monospace;
-    font-size: clamp(11px, 2.8vw, 16px);
-    line-height: 1.25;
-    font-weight: bold;
+    font-family: "VT323", monospace;
+    font-size: clamp(17px, 3vw, 23px);
+    line-height: 1.05;
+    font-weight: normal;
 }
 
 h2 {
-    font-size: 22px;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 21px;
     letter-spacing: 3px;
     margin-top: 10px;
     text-shadow: 0 0 10px rgba(85, 255, 85, 0.4);
 }
 
 .intro {
-    font-size: 11px;
+    font-size: 20px;
     color: var(--green-dim);
     margin-top: 12px;
     letter-spacing: 1px;
 }
 
 /* Directory */
-
 .directory {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 9px;
 }
 
 .command {
-    font-size: 12px;
+    font-size: 21px;
     color: var(--green);
     margin-bottom: 7px;
 }
@@ -172,11 +189,11 @@ h2 {
     border: none;
     color: var(--green-dim);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 21px;
     text-align: left;
     cursor: pointer;
-    padding: 4px 0;
-    transition: all 0.2s ease;
+    padding: 3px 0;
+    transition: color 0.2s ease, padding-left 0.2s ease, text-shadow 0.2s ease;
 }
 
 .menu-item:hover {
@@ -191,13 +208,12 @@ h2 {
 }
 
 /* Terminal output */
-
 .output {
     margin-top: 25px;
     min-height: 35px;
-    font-size: 12px;
+    font-size: 21px;
     color: var(--green-dim);
-    line-height: 1.6;
+    line-height: 1.35;
 }
 
 .prompt {
@@ -210,10 +226,10 @@ h2 {
 }
 
 /* Footer */
-
 footer {
     text-align: center;
-    font-size: 11px;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 10px;
     color: var(--green-dim);
     line-height: 2;
     letter-spacing: 0.5px;
@@ -221,7 +237,7 @@ footer {
 
 .small {
     color: var(--green-dark);
-    font-size: 10px;
+    font-size: 9px;
 }
 
 .copyright-extra {
@@ -229,41 +245,47 @@ footer {
 }
 
 /* Animations */
-
 @keyframes blink {
-    50% {
-        opacity: 0.2;
-    }
+    50% { opacity: 0.2; }
 }
 
 @keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
+@keyframes screen-flicker {
+    0%, 96%, 98%, 100% { opacity: 1; }
+    97% { opacity: 0.985; }
+    99% { opacity: 0.992; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    body, .terminal, .status-dot {
+        animation: none;
     }
 }
 
 /* Mobile */
-
 @media (max-width: 480px) {
     body {
         padding: 15px 10px;
     }
 
     .terminal {
-        padding: 18px;
+        padding: 18px 15px;
     }
 
     .site-name {
-        font-size: 12px;
+        font-size: 11px;
+    }
+
+    h1 {
+        font-size: clamp(13px, 4vw, 18px);
     }
 
     .menu-item {
-        font-size: 12px;
+        font-size: 19px;
     }
 }
