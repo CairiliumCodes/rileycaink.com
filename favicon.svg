@@ -1,13 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <filter id="glow"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102110"/><stop offset="1" stop-color="#030803"/>
+    </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="10" fill="#020502"/>
-  <rect x="7" y="8" width="50" height="39" rx="6" fill="#071207" stroke="#43c943" stroke-width="2"/>
-  <path d="M12 14h40v27H12z" fill="#030903"/>
-  <path d="M16 19h32M16 24h26M16 29h30M16 34h20" stroke="#17451d" stroke-width="1"/>
-  <path d="M23 47v6m18-6v6M18 54h28" stroke="#43c943" stroke-width="2" stroke-linecap="round"/>
-  <path d="M23 22h18v14H23z" fill="#75ff75" opacity=".12"/>
-  <path d="M27 25h11M27 29h7" stroke="#a0ffa0" stroke-width="2" stroke-linecap="round" filter="url(#glow)"/>
-  <circle cx="50" cy="42" r="2" fill="#75ff75" filter="url(#glow)"/>
+  <rect width="64" height="64" rx="13" fill="#020502"/>
+  <g stroke="#75ff75" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 13h42a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5Z" fill="url(#glass)"/>
+    <path d="M20 57h24M25 50v7m14-7v7" fill="none"/>
+    <path d="M14 21h36" stroke="#28632c" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#a0ffa0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="m22 29-7 6 7 6m8 0 7-12"/>
+  </g>
+  <path d="M43 41h7" stroke="#75ff75" stroke-width="3" filter="url(#glow)"/>
 </svg>
