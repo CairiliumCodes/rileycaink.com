@@ -42,7 +42,7 @@ function adminPage() {
 main{max-width:850px;margin:5vh auto;border:1px solid var(--dark);background:#020802dd;padding:26px;box-shadow:0 0 35px #37ff371c}
 h1{font-size:clamp(18px,4vw,28px);letter-spacing:2px;text-shadow:0 0 10px var(--g)}p,.muted{color:var(--dim)}
 button{font:inherit;color:var(--g);background:#020502;border:1px solid var(--dark);padding:10px;cursor:pointer}button:hover{border-color:var(--g);box-shadow:0 0 10px #75ff7540}
-.message{border-top:1px solid var(--dark);padding:14px 0;display:flex;gap:18px;justify-content:space-between;align-items:flex-start}.message p{margin:6px 0;color:var(--g);overflow-wrap:anywhere}.message small{color:var(--dim)}.visibility{white-space:nowrap}.delete{color:#ff8585;border-color:#773333;white-space:nowrap}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.message{border-top:1px solid var(--dark);padding:14px 0;display:flex;flex-direction:column;gap:12px;align-items:stretch}.message p{margin:6px 0;color:var(--g);overflow-wrap:anywhere}.message small{color:var(--dim)}.message-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:nowrap;width:100%}.message-controls button{flex:0 0 auto}.visibility{white-space:nowrap}.delete{color:#ff8585;border-color:#773333;white-space:nowrap}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style></head><body><main><div class="top"><h1>RILEYCAINK.COM // MESSAGE ADMIN</h1><span class="muted">ACCESS GRANTED</span></div>
 <p>INCOMING TRANSMISSIONS. Delete anything that deserves to be ejected into the digital sun.</p>
 <div class="top"><h2>GUESTBOOK ARCHIVE</h2><button id="refresh">[ REFRESH ]</button></div><p id="status" role="status" class="muted">CONNECTING...</p><div id="messages"></div>
@@ -52,7 +52,7 @@ async function load(){status.textContent="FETCHING MESSAGES...";try{const r=awai
 const item=document.createElement("article");item.className="message";
 const body=document.createElement("div"),title=document.createElement("strong"),msg=document.createElement("p"),date=document.createElement("small");
 title.textContent=m.name+":";msg.textContent=m.message;date.textContent=m.created_at;body.append(title,msg,date);
-const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.gap="8px";
+const controls=document.createElement("div");controls.className="message-controls";
 const visibility=document.createElement("button");visibility.className="visibility";visibility.textContent=m.is_hidden?"[ UNHIDE NAME ]":"[ HIDE NAME ]";
 visibility.title=m.is_hidden?"Make the sender name public":"Make the sender name anonymous";
 visibility.addEventListener("click",async()=>{visibility.disabled=true;try{const v=await fetch("/admin/api/messages/"+m.id+"/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden:!Boolean(m.is_hidden)})});if(!v.ok)throw new Error("VISIBILITY UPDATE FAILED");await load()}catch(e){status.textContent=e.message;visibility.disabled=false}});
