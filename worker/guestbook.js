@@ -54,7 +54,7 @@ document.getElementById("refresh").addEventListener("click",load);load();
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/" && request.method === "GET") return Response.redirect(new URL("/admin", url.origin), 302);
     if (url.pathname === "/favicon.png") { const bytes = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABfUlEQVR42u2bPQ6DMAyFIWo7c4cOvVCvwI7EOZDYuUIv1KF3YO7STkgoAmJih8TheQUivw//hCSU5mp+xYnNFCc3AAAAAAAAAAAAAAAAADirXag3tt9Wnbju1slEgEbxVL9NruKp/pdbn8P2w33VqxHejA0pHUyO4pf8XYsE4zOYVghogwDAmAfYdn8+khPzeb0RAYdFgA9t1AAAAAAAyBbAMA5JjBEFwOQ4R4DEGFEA2A77CJAYI5kaUFc1O+z3jhENgO28NvEsADmI9wYQIkdjiPcGYDvLffuxxItFwJ6ISEm8WASkPNEJVgRtCC5xqRQ90TZIhZCq+KJgLIhsvem5OAnx9hr/kvmuXLNngq6OwO0YKqbCk6g1ca7rWaSASxxHfMiNGSyIAIBQFU7RKH6vArC3k7VBoG6Pl67j8toPSGyJJ6UA5ZyNVvHkGqAVAsXv8qg/RuaptOUY9T60QQAAAAAAAAEL2gUkJ1GhOgJSACmAX2eRAgAAACe2P6iVlSESGr25AAAAAElFTkSuQmCC"), c => c.charCodeAt(0)); return new Response(bytes, {headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400","X-Content-Type-Options":"nosniff"}}); }
@@ -117,6 +117,33 @@ export default {
         const inserted = await env.GUESTBOOK_DB.prepare(
           "INSERT INTO messages (name, message) VALUES (?, ?) RETURNING id, name, message, created_at"
         ).bind(name, message).first();
+        // Do not notify for posts made under the owner's usual display name.
+        // Guestbook names are self-declared, so this is a convenience filter, not identity verification.
+        const ownerNames = new Set(["riley", "riley cain", "rileycain"]);
+        if (!ownerNames.has(name.toLocaleLowerCase("en-GB"))) {
+          ctx.waitUntil((async () => {
+            try {
+              await env.EMAIL.send({
+                from: { name: "Riley's Guestbook", email: "guestbook@rileycaink.com" },
+                to: ADMIN_EMAIL,
+                subject: "New guestbook message on rileycaink.com",
+                text: `A new message has been posted on rileycaink.com.
+
+From: ${name}
+Date: ${inserted.created_at}
+
+Message:
+${message}
+
+View and manage messages:
+https://messages.rileycaink.com/admin
+`
+              });
+            } catch (error) {
+              console.error("Guestbook notification email failed:", error?.code || "UNKNOWN", error?.message || error);
+            }
+          })());
+        }
         await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
         return json({ message: inserted }, 201, origin);
       } catch {
