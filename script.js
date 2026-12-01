@@ -67,9 +67,14 @@ console.log(
     let pendingSubmission = null;
     let sending = false;
     const reactionClientId = (() => {
-        let id = localStorage.getItem("guestbook-reaction-client");
-        if (!id) { id = crypto.randomUUID(); localStorage.setItem("guestbook-reaction-client", id); }
-        return id;
+        try {
+            let id = localStorage.getItem("guestbook-reaction-client");
+            if (!id) { id = crypto.randomUUID(); localStorage.setItem("guestbook-reaction-client", id); }
+            return id;
+        } catch {
+            // Storage-restricted browsers can still react for the current page session.
+            return crypto.randomUUID();
+        }
     })();
     const emojiPicker = document.getElementById("guestbook-emoji-picker");
     let activeReactionMessage = null;
