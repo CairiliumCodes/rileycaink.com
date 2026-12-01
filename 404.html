@@ -1,51 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020502">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>404 | Caink Systems</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--green:#75ff75;--dim:#43c943;--dark:#28632c}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#102010 0%,#050a05 48%,#010201 100%);color:var(--green);font-family:"VT323","Courier New",monospace;display:grid;place-items:center;padding:24px;overflow:hidden}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,rgba(0,0,0,.15) 1px,transparent 2px,transparent 4px),radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.7) 125%);z-index:2}
-    .screen{width:min(900px,100%);min-height:min(680px,calc(100vh - 48px));border:1px solid #28632c;border-radius:20px 16px 18px 14px;background:rgba(2,8,2,.88);box-shadow:0 0 24px #28ff2815,inset 0 0 50px #28ff280d;padding:clamp(22px,5vw,54px);display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:1;animation:flicker 8s infinite}
-    .top,.bottom{font:13px "Share Tech Mono",monospace;letter-spacing:2px;color:var(--dim);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-    .brand{color:var(--green);text-shadow:0 0 9px var(--green)}
-    .main{padding:48px 0}
-    .eyebrow{font:14px "Share Tech Mono",monospace;color:var(--dim);letter-spacing:3px}
-    h1{font-size:clamp(46px,10vw,94px);line-height:.95;margin:24px 0;color:#a0ffa0;text-shadow:0 0 4px #a0ffa0,0 0 18px #55ff5580;font-weight:400}
-    .message{font-size:clamp(25px,4vw,36px);line-height:1.2;max-width:700px}
-    .detail{margin-top:28px;border-left:2px solid var(--dark);padding:12px 18px;color:var(--dim);font-size:22px;overflow-wrap:anywhere}
-    .detail span{color:var(--green)}
-    .actions{margin-top:42px}
-    a{display:inline-block;color:var(--green);border:1px solid var(--dim);padding:13px 20px;text-decoration:none;font:15px "Share Tech Mono",monospace;letter-spacing:2px;box-shadow:0 0 12px #55ff5515;transition:background .2s,color .2s,box-shadow .2s}
-    a:hover,a:focus-visible{background:var(--green);color:#020502;box-shadow:0 0 18px #75ff7570;outline:none}
-    .bottom{font-size:11px;color:var(--dark)}
-    @keyframes flicker{0%,96%,98%,100%{opacity:1}97%{opacity:.985}99%{opacity:.992}}
-    @media(prefers-reduced-motion:reduce){.screen{animation:none}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020502">
+<meta name="robots" content="noindex,nofollow">
+<title>404 | Caink Systems</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{color-scheme:dark;--green:#75ff75;--dim:#43c943;--dark:#28632c}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at center,#102010 0%,#050a05 48%,#010201 100%);color:var(--green);font-family:"Courier New",monospace;display:grid;place-items:center;padding:24px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,#0002 3px,transparent 4px);z-index:2}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 130px #000b;z-index:2}
+.screen{width:min(900px,100%);min-height:560px;border:1px solid #43c94388;border-radius:22px/16px;background:#020802dd;box-shadow:0 0 24px #28ff2818,inset 0 0 40px #28ff280c;padding:clamp(22px,5vw,48px);position:relative}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:13px;letter-spacing:2px}
+.dot{color:var(--green);text-shadow:0 0 9px var(--green)}
+.rule{border-top:1px solid var(--dark);margin:24px 0}
+h1{font-size:clamp(36px,8vw,76px);line-height:1;margin:45px 0 14px;letter-spacing:-4px;text-shadow:0 0 5px #a0ffa0,0 0 22px #55ff5580}
+.code{font-size:clamp(18px,3vw,25px);color:var(--dim);letter-spacing:2px}
+.message{font-size:clamp(18px,2.5vw,23px);line-height:1.6;max-width:680px;margin:34px 0}
+.details{border-left:2px solid var(--dark);padding:10px 16px;color:var(--dim);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.details span{color:var(--green)}
+.prompt{margin:34px 0 12px;color:var(--dim);font-size:15px}
+.home{display:inline-block;margin-top:12px;padding:15px 20px;border:1px solid var(--dark);background:#061006;color:var(--green);text-decoration:none;font-weight:bold;letter-spacing:2px;box-shadow:0 0 12px #75ff7515}
+.home:hover,.home:focus-visible{outline:1px solid var(--green);box-shadow:0 0 16px #75ff7544}
+.foot{position:absolute;bottom:22px;left:clamp(22px,5vw,48px);right:clamp(22px,5vw,48px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dark);font-size:11px;letter-spacing:1px}
+@media(max-width:520px){.screen{min-height:620px}.foot{position:static;margin-top:48px}h1{letter-spacing:-2px}}
+@media(prefers-reduced-motion:no-preference){.screen{animation:boot .5s ease-out}@keyframes boot{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:scale(1)}}}
+</style>
 </head>
 <body>
-  <main class="screen">
-    <header class="top"><span class="brand">CAINK SYSTEMS // NETWORK SERVICES</span><span>STATUS: DEEPLY UNIMPRESSED</span></header>
-    <section class="main">
-      <div class="eyebrow">FATAL NAVIGATION ERROR // 404</div>
-      <h1>LOST IN<br>THE MACHINE.</h1>
-      <p class="message">Well, this is awkward. The address you requested does not appear to exist, which is a fairly fundamental requirement for a website.</p>
-      <div class="detail">REQUESTED HOST: <span id="requested-host">UNKNOWN</span><br>ERROR: DESTINATION NOT CONFIGURED</div>
-      <div class="actions"><a href="https://rileycaink.com/">[ TAKE ME HOME ]</a></div>
-    </section>
-    <footer class="bottom"><span>CAINK SYSTEMS // ALL SYSTEMS NOMINALLY OPERATIONAL</span><span>PLEASE TRY HAVING A BETTER URL.</span></footer>
-  </main>
-  <script>
-    document.getElementById("requested-host").textContent = window.location.host;
-  </script>
+<main class="screen">
+  <div class="top"><span>CAINK SYSTEMS // NETWORK OPERATIONS</span><span class="dot">● SYSTEM OPERATIONAL*</span></div>
+  <div class="rule"></div>
+  <h1>404</h1>
+  <div class="code">DESTINATION NOT FOUND</div>
+  <p class="message">The requested resource has either been moved, deleted, or was never approved by management. We regret that all three possibilities remain under investigation.</p>
+  <div class="details">
+    REQUESTED HOST: <span id="host">CHECKING...</span><br>
+    REQUESTED PATH: <span id="path">CHECKING...</span><br>
+    INCIDENT STATUS: <span>FILED IN THE WRONG CABINET</span>
+  </div>
+  <p class="prompt">C:\CAINK\SYSTEMS&gt; RETURN TO A KNOWN WORKING LOCATION?</p>
+  <a class="home" href="https://rileycaink.com/">[ TAKE ME TO THE HOMEPAGE ]</a>
+  <div class="foot"><span>© CAINK SYSTEMS</span><span>* OPERATIONAL STATUS NOT INDEPENDENTLY VERIFIED</span></div>
+</main>
+<script>
+document.getElementById("host").textContent=location.host;
+document.getElementById("path").textContent=location.pathname;
+</script>
 </body>
 </html>
