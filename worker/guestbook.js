@@ -175,7 +175,7 @@ https://messages.rileycaink.com/admin
       const emoji = typeof body.emoji === "string" ? body.emoji.trim() : "";
       const segments = emoji && typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(emoji)] : [];
       if (clientId.length < 16 || clientId.length > 128) return json({error:"Invalid reaction client."},400,origin);
-      if (!emoji || Array.from(emoji).length > 16 || segments.length !== 1 || !/[\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(emoji)) return json({error:"Choose one emoji."},400,origin);
+      if (!emoji || Array.from(emoji).length > 16 || segments.length !== 1 || !/(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(emoji)) return json({error:"Choose one emoji."},400,origin);
       const messageId = Number(reactionMatch[1]);
       const exists = await env.GUESTBOOK_DB.prepare("SELECT id FROM messages WHERE id = ?").bind(messageId).first();
       if (!exists) return json({error:"Message not found."},404,origin);
