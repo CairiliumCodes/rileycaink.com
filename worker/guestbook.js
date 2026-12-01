@@ -84,7 +84,7 @@ export default {
     if (url.pathname === "/api/messages" && request.method === "GET") {
       if (!origin) return json({error:"Origin not allowed."},403);
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
+        "SELECT id, CASE WHEN LOWER(TRIM(name)) IN ('riley', 'riley caink', 'rileycaink') THEN name ELSE NULL END AS name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
       ).all();
       return json({ messages: rows.results || [] }, 200, origin);
     }
@@ -143,8 +143,10 @@ https://messages.rileycaink.com/admin'
           })());
         }
         await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
-        // Return only public-safe fields. The sender's name remains in D1 and the admin API.
-        return json({ message: { id: inserted.id, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
+        // Only posts using the owner's display name are identified publicly.
+        // Names are self-declared, so this is not proof of identity and can be impersonated.
+        const publicName = ownerNames.has(name.toLocaleLowerCase("en-GB")) ? inserted.name : null;
+        return json({ message: { id: inserted.id, name: publicName, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
       } catch {
         return json({ error: "Invalid request." }, 400, origin);
       }
