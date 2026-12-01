@@ -42,7 +42,7 @@ function adminPage() {
 main{max-width:850px;margin:5vh auto;border:1px solid var(--dark);background:#020802dd;padding:26px;box-shadow:0 0 35px #37ff371c}
 h1{font-size:clamp(18px,4vw,28px);letter-spacing:2px;text-shadow:0 0 10px var(--g)}p,.muted{color:var(--dim)}
 button{font:inherit;color:var(--g);background:#020502;border:1px solid var(--dark);padding:10px;cursor:pointer}button:hover{border-color:var(--g);box-shadow:0 0 10px #75ff7540}
-.message{border-top:1px solid var(--dark);padding:14px 0;display:flex;flex-direction:column;gap:12px;align-items:stretch}.message p{margin:6px 0;color:var(--g);overflow-wrap:anywhere}.message small{color:var(--dim)}.message-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:nowrap;width:100%}.message-controls button{flex:0 0 auto}.visibility{white-space:nowrap}.delete{color:#ff8585;border-color:#773333;white-space:nowrap}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.message{border-top:1px solid var(--dark);padding:14px 0;display:flex;flex-direction:column;gap:12px;align-items:stretch}.message p{margin:6px 0;color:var(--g);overflow-wrap:anywhere}.message small{color:var(--dim)}.pseudonym-input{width:100%;max-width:420px;padding:8px;background:#010401;color:var(--g);border:1px solid var(--dark);font:inherit;font-size:16px}.message label{font-size:13px;color:var(--dim)}.message-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;width:100%}.message-controls button{flex:0 0 auto}.visibility{white-space:nowrap}.delete{color:#ff8585;border-color:#773333;white-space:nowrap}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style></head><body><main><div class="top"><h1>RILEYCAINK.COM // MESSAGE ADMIN</h1><span class="muted">ACCESS GRANTED</span></div>
 <p>INCOMING TRANSMISSIONS. Delete anything that deserves to be ejected into the digital sun.</p>
 <div class="top"><h2>GUESTBOOK ARCHIVE</h2><button id="refresh">[ REFRESH ]</button></div><p id="status" role="status" class="muted">CONNECTING...</p><div id="messages"></div>
@@ -51,14 +51,18 @@ const status=document.getElementById("status"),list=document.getElementById("mes
 async function load(){status.textContent="FETCHING MESSAGES...";try{const r=await fetch("/admin/api/messages",{cache:"no-store"});if(!r.ok)throw new Error("ACCESS DENIED OR SERVER ERROR");const data=await r.json();list.replaceChildren();for(const m of data.messages){
 const item=document.createElement("article");item.className="message";
 const body=document.createElement("div"),title=document.createElement("strong"),msg=document.createElement("p"),date=document.createElement("small");
-title.textContent=m.name+":";msg.textContent=m.message;date.textContent=m.created_at;body.append(title,msg,date);
+title.textContent="ORIGINAL NAME: "+m.name;msg.textContent=m.message;date.textContent=m.created_at;body.append(title,msg,date);
+const aliasLabel=document.createElement("label");aliasLabel.textContent="PUBLIC PSEUDONYM (LEAVE BLANK TO USE ORIGINAL/HIDDEN SETTING)";
+const alias=document.createElement("input");alias.className="pseudonym-input";alias.maxLength=40;alias.value=m.pseudonym||"";alias.placeholder="No pseudonym assigned";body.append(aliasLabel,alias);
 const controls=document.createElement("div");controls.className="message-controls";
 const visibility=document.createElement("button");visibility.className="visibility";visibility.textContent=m.is_hidden?"[ UNHIDE NAME ]":"[ HIDE NAME ]";
 visibility.title=m.is_hidden?"Make the sender name public":"Make the sender name anonymous";
 visibility.addEventListener("click",async()=>{visibility.disabled=true;try{const v=await fetch("/admin/api/messages/"+m.id+"/visibility",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden:!Boolean(m.is_hidden)})});if(!v.ok)throw new Error("VISIBILITY UPDATE FAILED");await load()}catch(e){status.textContent=e.message;visibility.disabled=false}});
 const del=document.createElement("button");del.className="delete";del.textContent="[ DELETE ]";
 del.addEventListener("click",async()=>{if(!confirm("Permanently delete this message?"))return;const d=await fetch("/admin/api/messages/"+m.id,{method:"DELETE"});if(d.ok){item.remove();status.textContent="MESSAGE DELETED."}else status.textContent="DELETE FAILED."});
-controls.append(visibility,del);item.append(body,controls);list.append(item)}status.textContent=data.messages.length+" MESSAGE(S) LOADED. HIDDEN NAMES ARE NOT PUBLIC."}catch(e){status.textContent=e.message}}
+const saveAlias=document.createElement("button");saveAlias.textContent="[ SAVE NAME ]";
+saveAlias.addEventListener("click",async()=>{saveAlias.disabled=true;try{const a=await fetch("/admin/api/messages/"+m.id+"/pseudonym",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pseudonym:alias.value})});if(!a.ok)throw new Error("NAME UPDATE FAILED");status.textContent="PUBLIC NAME UPDATED.";await load()}catch(e){status.textContent=e.message;saveAlias.disabled=false}});
+controls.append(saveAlias,visibility,del);item.append(body,controls);list.append(item)}status.textContent=data.messages.length+" MESSAGE(S) LOADED. HIDDEN NAMES ARE NOT PUBLIC."}catch(e){status.textContent=e.message}}
 document.getElementById("refresh").addEventListener("click",load);load();
 </script></body></html>`;
 }
@@ -94,9 +98,16 @@ export default {
     if (url.pathname === "/api/messages" && request.method === "GET") {
       if (!origin) return json({error:"Origin not allowed."},403);
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, CASE WHEN is_hidden = 0 THEN name ELSE NULL END AS name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
+        "SELECT id, CASE WHEN pseudonym IS NOT NULL AND pseudonym != '' THEN pseudonym WHEN is_hidden = 0 THEN name ELSE NULL END AS name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
       ).all();
-      return json({ messages: rows.results || [] }, 200, origin);
+      const reactions = await env.GUESTBOOK_DB.prepare(
+        "SELECT message_id, emoji, COUNT(*) AS count FROM reactions WHERE message_id IN (SELECT id FROM messages ORDER BY id DESC LIMIT 30) GROUP BY message_id, emoji ORDER BY count DESC"
+      ).all();
+      const byMessage = {};
+      for (const reaction of (reactions.results || [])) {
+        (byMessage[reaction.message_id] ||= []).push({ emoji: reaction.emoji, count: reaction.count });
+      }
+      return json({ messages: rows.results || [], reactions: byMessage }, 200, origin);
     }
     if (url.pathname === "/api/messages" && request.method === "POST") {
       if (!origin) return json({error:"Origin not allowed."},403);
@@ -155,12 +166,47 @@ https://messages.rileycaink.com/admin
         return json({ error: "Invalid request." }, 400, origin);
       }
     }
+    const reactionMatch = url.pathname.match(/^\/api\/messages\/(\d+)\/reactions$/);
+    if (reactionMatch && request.method === "POST") {
+      if (!origin) return json({error:"Origin not allowed."},403);
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Invalid request."},400,origin); }
+      const clientId = typeof body.clientId === "string" ? body.clientId : "";
+      const emoji = typeof body.emoji === "string" ? body.emoji.trim() : "";
+      const segments = emoji && typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(emoji)] : [];
+      if (clientId.length < 16 || clientId.length > 128) return json({error:"Invalid reaction client."},400,origin);
+      if (!emoji || Array.from(emoji).length > 16 || segments.length !== 1 || !/(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(emoji)) return json({error:"Choose one emoji."},400,origin);
+      const messageId = Number(reactionMatch[1]);
+      const exists = await env.GUESTBOOK_DB.prepare("SELECT id FROM messages WHERE id = ?").bind(messageId).first();
+      if (!exists) return json({error:"Message not found."},404,origin);
+      const clientHash = await sha256(clientId);
+      const removed = await env.GUESTBOOK_DB.prepare("DELETE FROM reactions WHERE message_id = ? AND client_hash = ? AND emoji = ?").bind(messageId,clientHash,emoji).run();
+      let active = false;
+      if (!removed.meta?.changes) {
+        await env.GUESTBOOK_DB.prepare("INSERT INTO reactions (message_id, client_hash, emoji) VALUES (?, ?, ?)").bind(messageId,clientHash,emoji).run();
+        active = true;
+      }
+      const totals = await env.GUESTBOOK_DB.prepare("SELECT emoji, COUNT(*) AS count FROM reactions WHERE message_id = ? GROUP BY emoji ORDER BY count DESC").bind(messageId).all();
+      return json({active,reactions:totals.results||[]},200,origin);
+    }
     if (url.pathname === "/admin/api/messages" && request.method === "GET") {
       if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, name, message, created_at, is_hidden FROM messages ORDER BY id DESC LIMIT 500"
+        "SELECT id, name, pseudonym, message, created_at, is_hidden FROM messages ORDER BY id DESC LIMIT 500"
       ).all();
       return json({ messages: rows.results || [] }, 200, "https://messages.rileycaink.com");
+    }
+    const pseudonymMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)\/pseudonym$/);
+    if (pseudonymMatch && request.method === "POST") {
+      if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Invalid request."},400,"https://messages.rileycaink.com"); }
+      if (typeof body.pseudonym !== "string") return json({error:"Pseudonym must be text."},400,"https://messages.rileycaink.com");
+      const pseudonym = body.pseudonym.trim().replace(/[\u0000-\u001f\u007f]/g, "");
+      if (Array.from(pseudonym).length > 40) return json({error:"Pseudonym must be 0–40 characters."},400,"https://messages.rileycaink.com");
+      const result = await env.GUESTBOOK_DB.prepare("UPDATE messages SET pseudonym = ? WHERE id = ? RETURNING id, pseudonym").bind(pseudonym || null, Number(pseudonymMatch[1])).first();
+      if (!result) return json({error:"Message not found."},404,"https://messages.rileycaink.com");
+      return json({updated:true,message:result},200,"https://messages.rileycaink.com");
     }
     const visibilityMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)\/visibility$/);
     if (visibilityMatch && request.method === "POST") {
@@ -175,7 +221,9 @@ https://messages.rileycaink.com/admin
     const deleteMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)$/);
     if (deleteMatch && request.method === "DELETE") {
       if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
-      await env.GUESTBOOK_DB.prepare("DELETE FROM messages WHERE id = ?").bind(Number(deleteMatch[1])).run();
+      const messageId = Number(deleteMatch[1]);
+      await env.GUESTBOOK_DB.prepare("DELETE FROM reactions WHERE message_id = ?").bind(messageId).run();
+      await env.GUESTBOOK_DB.prepare("DELETE FROM messages WHERE id = ?").bind(messageId).run();
       return json({ deleted: true }, 200, "https://messages.rileycaink.com");
     }
     return new Response("NOT FOUND", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });

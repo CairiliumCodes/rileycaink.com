@@ -409,3 +409,13 @@ footer {
 @media (prefers-reduced-motion: reduce) {
     .guestbook-drawer { transition: none; }
 }
+
+
+/* Guestbook emoji reactions */
+.guestbook-reactions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:7px; }
+.guestbook-reaction,.guestbook-reaction-add {
+    border:1px solid var(--green-dark); border-radius:12px; background:#061006;
+    color:var(--green); padding:3px 8px; font:15px "Share Tech Mono",monospace; cursor:pointer;
+}
+.guestbook-reaction:hover,.guestbook-reaction-add:hover { border-color:var(--green); box-shadow:0 0 7px #75ff7540; }
+.guestbook-reaction-add { min-width:27px; padding:3px 7px; color:var(--green-dim); }
