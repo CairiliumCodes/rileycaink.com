@@ -158,6 +158,16 @@ https://messages.rileycaink.com/admin'
       ).all();
       return json({ messages: rows.results || [] }, 200, "https://messages.rileycaink.com");
     }
+    const visibilityMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)\/visibility$/);
+    if (visibilityMatch && request.method === "POST") {
+      if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Invalid request."},400,"https://messages.rileycaink.com"); }
+      if (typeof body.hidden !== "boolean") return json({error:"Hidden must be true or false."},400,"https://messages.rileycaink.com");
+      const result = await env.GUESTBOOK_DB.prepare("UPDATE messages SET is_hidden = ? WHERE id = ? RETURNING id, is_hidden").bind(body.hidden ? 1 : 0, Number(visibilityMatch[1])).first();
+      if (!result) return json({error:"Message not found."},404,"https://messages.rileycaink.com");
+      return json({ updated: true, message: result },200,"https://messages.rileycaink.com");
+    }
     const deleteMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)$/);
     if (deleteMatch && request.method === "DELETE") {
       if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
