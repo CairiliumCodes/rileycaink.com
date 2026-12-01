@@ -84,7 +84,7 @@ export default {
     if (url.pathname === "/api/messages" && request.method === "GET") {
       if (!origin) return json({error:"Origin not allowed."},403);
       const rows = await env.GUESTBOOK_DB.prepare(
-        "SELECT id, name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
+        "SELECT id, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
       ).all();
       return json({ messages: rows.results || [] }, 200, origin);
     }
@@ -143,7 +143,8 @@ https://messages.rileycaink.com/admin'
           })());
         }
         await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
-        return json({ message: inserted }, 201, origin);
+        // Return only public-safe fields. The sender's name remains in D1 and the admin API.
+        return json({ message: { id: inserted.id, message: inserted.message, created_at: inserted.created_at } }, 201, origin);
       } catch {
         return json({ error: "Invalid request." }, 400, origin);
       }
