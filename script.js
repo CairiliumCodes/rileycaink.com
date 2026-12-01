@@ -66,6 +66,13 @@ console.log(
     let turnstileToken = "";
     let pendingSubmission = null;
     let sending = false;
+    const reactionClientId = (() => {
+        let id = localStorage.getItem("guestbook-reaction-client");
+        if (!id) { id = crypto.randomUUID(); localStorage.setItem("guestbook-reaction-client", id); }
+        return id;
+    })();
+    const emojiPicker = document.getElementById("guestbook-emoji-picker");
+    let activeReactionMessage = null;
 
     const setOpen = (open) => {
         drawer.classList.toggle("open", open);
@@ -102,6 +109,31 @@ console.log(
             date.dateTime = item.created_at;
             date.textContent = new Date(item.created_at).toLocaleString();
             entry.append(message, date);
+            const reactions = document.createElement("div");
+            reactions.className = "guestbook-reactions";
+            for (const reaction of (item.reactions || [])) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "guestbook-reaction";
+                chip.textContent = reaction.emoji + " " + reaction.count;
+                chip.setAttribute("aria-label", reaction.emoji + " reaction, " + reaction.count + " total");
+                chip.addEventListener("click", () => sendReaction(item.id, reaction.emoji));
+                reactions.append(chip);
+            }
+            const addReaction = document.createElement("button");
+            addReaction.type = "button";
+            addReaction.className = "guestbook-reaction-add";
+            addReaction.textContent = "+";
+            addReaction.setAttribute("aria-label", "Add emoji reaction");
+            addReaction.addEventListener("click", () => {
+                activeReactionMessage = item.id;
+                const rect = addReaction.getBoundingClientRect();
+                emojiPicker.style.display = "block";
+                emojiPicker.style.left = Math.max(8, Math.min(window.innerWidth - 330, rect.left - 250)) + "px";
+                emojiPicker.style.top = Math.max(8, Math.min(window.innerHeight - 440, rect.bottom + 6)) + "px";
+            });
+            reactions.append(addReaction);
+            entry.append(reactions);
             messageList.append(entry);
         }
     }
@@ -111,11 +143,37 @@ console.log(
             const response = await fetch(API + "/api/messages", { cache: "no-store" });
             if (!response.ok) throw new Error("SERVER UNAVAILABLE");
             const data = await response.json();
-            renderMessages(data.messages || []);
+            const reactions = data.reactions || {};
+            renderMessages((data.messages || []).map(message => ({...message,reactions:reactions[message.id]||[]})));
         } catch {
             messageList.textContent = "COULD NOT CONTACT THE MESSAGE SERVER.";
         }
     }
+
+    async function sendReaction(messageId, emoji) {
+        try {
+            const response = await fetch(API + "/api/messages/" + messageId + "/reactions", {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({clientId:reactionClientId,emoji})
+            });
+            if (!response.ok) throw new Error("REACTION FAILED");
+            await loadMessages();
+        } catch { feedback.textContent = "COULD NOT SAVE REACTION."; }
+    }
+    emojiPicker.addEventListener("emoji-click", event => {
+        if (activeReactionMessage === null) return;
+        const messageId = activeReactionMessage;
+        activeReactionMessage = null;
+        emojiPicker.style.display = "none";
+        sendReaction(messageId, event.detail.unicode);
+    });
+    document.addEventListener("click", event => {
+        if (emojiPicker.style.display !== "none" && !emojiPicker.contains(event.target) && !event.target.closest(".guestbook-reaction-add")) {
+            emojiPicker.style.display = "none";
+            activeReactionMessage = null;
+        }
+    });
+    window.addEventListener("resize", () => { emojiPicker.style.display = "none"; activeReactionMessage = null; });
 
     function initialiseTurnstile() {
         if (!window.turnstile || turnstileId !== null) return;
@@ -172,7 +230,8 @@ console.log(
             counter.textContent = "0 / 280";
             feedback.textContent = "MESSAGE RECEIVED. YOU ARE NOW PART OF THE ARCHIVE.";
             const latest = await fetch(API + "/api/messages", { cache: "no-store" }).then(r => r.json());
-            renderMessages(latest.messages || [data.message]);
+            const reactionData = latest.reactions || {};
+            renderMessages((latest.messages || [data.message]).map(message => ({...message,reactions:reactionData[message.id]||[]})));
         } catch (error) {
             feedback.textContent = error.message;
         } finally {
