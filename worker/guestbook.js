@@ -1,0 +1,137 @@
+const SITE_ORIGIN = "https://rileycaink.com";
+const ADMIN_EMAIL = "rileycaink@gmail.com";
+const MAX_MESSAGE_LENGTH = 280;
+
+function json(data, status = 200, origin = SITE_ORIGIN) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Vary": "Origin",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+function allowedOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return origin === SITE_ORIGIN || origin === "https://messages.rileycaink.com" ? origin : null;
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+function isAdmin(request) {
+  // Cloudflare Access protects /admin* and injects this identity header after login.
+  return request.headers.get("Cf-Access-Authenticated-User-Email") === ADMIN_EMAIL;
+}
+
+function adminPage() {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020502"><title>RILEY // MESSAGE ADMIN</title>
+<style>
+:root{color-scheme:dark;--g:#75ff75;--dim:#43c943;--dark:#28632c}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:radial-gradient(ellipse at center,#102010,#050a05 55%,#010201);color:var(--g);font:22px "Courier New",monospace;min-height:100vh}
+main{max-width:850px;margin:5vh auto;border:1px solid var(--dark);background:#020802dd;padding:26px;box-shadow:0 0 35px #37ff371c}
+h1{font-size:clamp(18px,4vw,28px);letter-spacing:2px;text-shadow:0 0 10px var(--g)}p,.muted{color:var(--dim)}
+button{font:inherit;color:var(--g);background:#020502;border:1px solid var(--dark);padding:10px;cursor:pointer}button:hover{border-color:var(--g);box-shadow:0 0 10px #75ff7540}
+.message{border-top:1px solid var(--dark);padding:14px 0;display:flex;gap:18px;justify-content:space-between;align-items:flex-start}.message p{margin:6px 0;color:var(--g);overflow-wrap:anywhere}.message small{color:var(--dim)}.delete{color:#ff8585;border-color:#773333;white-space:nowrap}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style></head><body><main><div class="top"><h1>RILEYCAINK.COM // MESSAGE ADMIN</h1><span class="muted">ACCESS GRANTED</span></div>
+<p>INCOMING TRANSMISSIONS. Delete anything that deserves to be ejected into the digital sun.</p>
+<div class="top"><h2>GUESTBOOK ARCHIVE</h2><button id="refresh">[ REFRESH ]</button></div><p id="status" role="status" class="muted">CONNECTING...</p><div id="messages"></div>
+</main><script>
+const status=document.getElementById("status"),list=document.getElementById("messages");
+async function load(){status.textContent="FETCHING MESSAGES...";try{const r=await fetch("/admin/api/messages",{cache:"no-store"});if(!r.ok)throw new Error("ACCESS DENIED OR SERVER ERROR");const data=await r.json();list.replaceChildren();for(const m of data.messages){const item=document.createElement("article");item.className="message";const body=document.createElement("div"),title=document.createElement("strong"),msg=document.createElement("p"),date=document.createElement("small");title.textContent=m.name+":";msg.textContent=m.message;date.textContent=m.created_at;body.append(title,msg,date);const del=document.createElement("button");del.className="delete";del.textContent="[ DELETE ]";del.addEventListener("click",async()=>{if(!confirm("Permanently delete this message?"))return;const d=await fetch("/admin/api/messages/"+m.id,{method:"DELETE"});if(d.ok){item.remove();status.textContent="MESSAGE DELETED."}else status.textContent="DELETE FAILED."});item.append(body,del);list.append(item)}status.textContent=data.messages.length+" MESSAGE(S) LOADED."}catch(e){status.textContent=e.message}}
+document.getElementById("refresh").addEventListener("click",load);load();
+</script></body></html>`;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = allowedOrigin(request);
+    if (request.method === "OPTIONS") {
+      if (!origin) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin"
+      }});
+    }
+    if (url.pathname === "/admin" && request.method === "GET") {
+      if (!isAdmin(request)) return new Response("UNAUTHORISED", {status:401});
+      return new Response(adminPage(), { headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+      }});
+    }
+    if (url.pathname === "/api/messages" && request.method === "GET") {
+      if (!origin) return json({error:"Origin not allowed."},403);
+      const rows = await env.GUESTBOOK_DB.prepare(
+        "SELECT id, name, message, created_at FROM messages ORDER BY id DESC LIMIT 30"
+      ).all();
+      return json({ messages: rows.results || [] }, 200, origin);
+    }
+    if (url.pathname === "/api/messages" && request.method === "POST") {
+      if (!origin) return json({error:"Origin not allowed."},403);
+      const raw = await request.text();
+      if (new TextEncoder().encode(raw).length > 12000) return json({ error: "Message too large." }, 413, origin);
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const ipHash = await sha256(env.TURNSTILE_SECRET + ":" + ip);
+      const now = Math.floor(Date.now() / 1000);
+      const rate = await env.GUESTBOOK_DB.prepare(
+        "INSERT INTO rate_limits (ip_hash, window_start, count) VALUES (?, ?, 1) ON CONFLICT(ip_hash) DO UPDATE SET count = CASE WHEN ? - window_start >= 3600 THEN 1 ELSE count + 1 END, window_start = CASE WHEN ? - window_start >= 3600 THEN ? ELSE window_start END RETURNING count"
+      ).bind(ipHash, now, now, now, now).first();
+      if (rate && rate.count > 5) return json({ error: "Too many messages. Please try again later." }, 429, origin);
+      try {
+        const body = JSON.parse(raw);
+        const name = typeof body.name === "string" ? body.name.trim().replace(/[\u0000-\u001f\u007f]/g, "") : "";
+        const message = typeof body.message === "string" ? body.message.trim().replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "") : "";
+        const token = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
+        if (!name || Array.from(name).length > 40) return json({ error: "Name must be 1–40 characters." }, 400, origin);
+        if (!message || Array.from(message).length > MAX_MESSAGE_LENGTH) return json({ error: "Message must be 1–280 characters." }, 400, origin);
+        if (!env.TURNSTILE_SECRET || !token) return json({ error: "Bot protection is not configured yet." }, 503, origin);
+        const form = new FormData();
+        form.append("secret", env.TURNSTILE_SECRET);
+        form.append("response", token);
+        if (ip !== "unknown") form.append("remoteip", ip);
+        const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {method:"POST",body:form});
+        const result = verification.ok ? await verification.json() : {success:false};
+        if (result.success !== true || result.hostname !== "rileycaink.com") return json({ error: "Bot check failed. Please try again." }, 400, origin);
+        const inserted = await env.GUESTBOOK_DB.prepare(
+          "INSERT INTO messages (name, message) VALUES (?, ?) RETURNING id, name, message, created_at"
+        ).bind(name, message).first();
+        await env.GUESTBOOK_DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 172800).run();
+        return json({ message: inserted }, 201, origin);
+      } catch {
+        return json({ error: "Invalid request." }, 400, origin);
+      }
+    }
+    if (url.pathname === "/admin/api/messages" && request.method === "GET") {
+      if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
+      const rows = await env.GUESTBOOK_DB.prepare(
+        "SELECT id, name, message, created_at FROM messages ORDER BY id DESC LIMIT 500"
+      ).all();
+      return json({ messages: rows.results || [] }, 200, "https://messages.rileycaink.com");
+    }
+    const deleteMatch = url.pathname.match(/^\/admin\/api\/messages\/(\d+)$/);
+    if (deleteMatch && request.method === "DELETE") {
+      if (!isAdmin(request)) return json({error:"Unauthorised."},401,"https://messages.rileycaink.com");
+      await env.GUESTBOOK_DB.prepare("DELETE FROM messages WHERE id = ?").bind(Number(deleteMatch[1])).run();
+      return json({ deleted: true }, 200, "https://messages.rileycaink.com");
+    }
+    return new Response("NOT FOUND", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+};

@@ -107,6 +107,34 @@
 
     </main>
 
+
+    <!-- RETRO GUESTBOOK DRAWER -->
+    <aside class="guestbook-drawer" id="guestbook-drawer" aria-label="Guestbook">
+        <button class="guestbook-tab" id="guestbook-toggle" type="button" aria-expanded="false" aria-controls="guestbook-content">LEAVE A MESSAGE</button>
+        <div class="guestbook-content" id="guestbook-content">
+            <div class="guestbook-heading">
+                <span class="guestbook-command">C:\\RILEY\\GUESTBOOK&gt; OPEN</span>
+                <button class="guestbook-close" id="guestbook-close" type="button" aria-label="Close guestbook">[ X ]</button>
+            </div>
+            <h2>YOU FOUND ME.</h2>
+            <p class="guestbook-copy">Leave a transmission. It will appear immediately.</p>
+            <form id="guestbook-form">
+                <label for="guestbook-name">YOUR NAME</label>
+                <input id="guestbook-name" name="name" maxlength="40" required placeholder="Mum" autocomplete="nickname">
+                <label for="guestbook-message">MESSAGE <span id="guestbook-count">0 / 280</span></label>
+                <textarea id="guestbook-message" name="message" maxlength="280" rows="4" required placeholder="Hi Riley..."></textarea>
+                <div class="guestbook-turnstile" id="guestbook-turnstile"></div>
+                <button class="guestbook-submit" type="submit" id="guestbook-submit">[ TRANSMIT MESSAGE ]</button>
+                <p class="guestbook-feedback" id="guestbook-feedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="guestbook-rule"></div>
+            <div class="guestbook-list-heading">--- RECENT TRANSMISSIONS ---</div>
+            <div class="guestbook-messages" id="guestbook-messages" aria-live="polite"><p class="guestbook-muted">CONNECTING TO SERVER...</p></div>
+        </div>
+    </aside>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
     <script src="script.js"></script>
 
 </body>
