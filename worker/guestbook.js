@@ -56,6 +56,8 @@ document.getElementById("refresh").addEventListener("click",load);load();
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/favicon.svg") return new Response("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"13\" fill=\"#020502\"/><g stroke=\"#75ff75\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 13h42a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5Z\" fill=\"#071107\"/><path d=\"M20 57h24M25 50v7m14-7v7M14 21h36\" fill=\"none\"/></g><g fill=\"none\" stroke=\"#a0ffa0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m22 29-7 6 7 6m8 0 7-12M43 41h7\"/></g></svg>", { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" } });
+    if (url.pathname === "/favicon.ico") return Response.redirect(new URL("/favicon.svg", url.origin), 302);
     const origin = allowedOrigin(request);
     if (request.method === "OPTIONS") {
       if (!origin) return new Response(null, { status: 403 });
