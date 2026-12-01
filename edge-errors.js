@@ -30,10 +30,6 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
 
-    if (host === "pve.rileycaink.com" || host === "messages.rileycaink.com") {
-      return fetch(request);
-    }
-
     if (url.pathname === "/favicon.png") return faviconPng();
 
     if (url.pathname === "/favicon.svg") {
@@ -43,6 +39,11 @@ export default {
     if (url.pathname === "/favicon.ico") {
       return Response.redirect(new URL("/favicon.svg", url.origin), 302);
     }
+
+    if (host === "pve.rileycaink.com" || host === "messages.rileycaink.com") {
+      return fetch(request);
+    }
+
 
     if (host === "www.rileycaink.com") {
       const upstream = await fetch(request);
