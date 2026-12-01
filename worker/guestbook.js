@@ -70,7 +70,10 @@ document.getElementById("refresh").addEventListener("click",load);load();
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if ((url.pathname === "/" || url.pathname === "/admin") && request.method === "GET") {
+    if (url.pathname === "/" && request.method === "GET") {
+      return Response.redirect(new URL("/admin", url.origin), 302);
+    }
+    if (url.pathname === "/admin" && request.method === "GET") {
       if (!isAdmin(request)) return new Response("UNAUTHORISED", {status:401});
       return new Response(adminPage(), { headers: {
         "Content-Type": "text/html; charset=utf-8",
