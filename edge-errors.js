@@ -24,6 +24,10 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
 
+    if (host === "pve.rileycaink.com" || host === "messages.rileycaink.com") {
+      return fetch(request);
+    }
+
     if (url.pathname === "/favicon.svg") {
       return favicon();
     }
@@ -31,10 +35,6 @@ export default {
     if (host === "www.rileycaink.com") {
       const upstream = await fetch(request);
       return upstream.status === 404 ? brandedError(request) : upstream;
-    }
-
-    if (host === "pve.rileycaink.com" || host === "messages.rileycaink.com") {
-      return fetch(request);
     }
 
     if (host === "rileycaink.com") {
