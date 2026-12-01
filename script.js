@@ -91,14 +91,12 @@ console.log(
         for (const item of messages) {
             const entry = document.createElement("article");
             entry.className = "guestbook-entry";
-            const author = document.createElement("strong");
-            author.textContent = item.name + ":";
             const message = document.createElement("p");
             message.textContent = item.message;
             const date = document.createElement("time");
             date.dateTime = item.created_at;
             date.textContent = new Date(item.created_at).toLocaleString();
-            entry.append(author, message, date);
+            entry.append(message, date);
             messageList.append(entry);
         }
     }
