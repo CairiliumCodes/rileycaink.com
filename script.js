@@ -91,6 +91,11 @@ console.log(
         for (const item of messages) {
             const entry = document.createElement("article");
             entry.className = "guestbook-entry";
+            if (item.name) {
+                const author = document.createElement("strong");
+                author.textContent = item.name + ":";
+                entry.append(author);
+            }
             const message = document.createElement("p");
             message.textContent = item.message;
             const date = document.createElement("time");
