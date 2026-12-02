@@ -419,3 +419,5 @@ footer {
 }
 .guestbook-reaction:hover,.guestbook-reaction-add:hover { border-color:var(--green); box-shadow:0 0 7px #75ff7540; }
 .guestbook-reaction-add { min-width:27px; padding:3px 7px; color:var(--green-dim); }
+
+.directory-link{display:block;text-decoration:none}.directory-link span{float:right;opacity:.55;font-size:.8em}.directory-link:hover span{opacity:1}
