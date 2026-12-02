@@ -144,7 +144,7 @@ export default {
         ctx.waitUntil((async () => {
           try {
             await env.EMAIL.send({
-              from: "guestbook@rileycaink.com",
+              from: { email: "guestbook@rileycaink.com", name: "Guestbook" },
               to: ADMIN_EMAIL,
               subject: "📡 New transmission received | rileycaink.com",
               text: `Incoming signal detected from guestbook
