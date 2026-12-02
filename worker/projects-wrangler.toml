@@ -1,0 +1,13 @@
+name = "caink-projects"
+main = "projects-worker.js"
+compatibility_date = "2026-12-02"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rileycaink_projects"
+database_id = "b28d0f3a-80ae-4b2c-9469-f5642298ab24"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "rileycaink-project-images"
