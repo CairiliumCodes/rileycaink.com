@@ -19,7 +19,7 @@ function json(data, status = 200, origin = SITE_ORIGIN) {
 
 function allowedOrigin(request) {
   const origin = request.headers.get("Origin");
-  return origin === SITE_ORIGIN || origin === "https://messages.rileycaink.com" ? origin : null;
+  return origin === SITE_ORIGIN || origin === "https://www.rileycaink.com" || origin === "https://messages.rileycaink.com" ? origin : null;
 }
 
 async function sha256(value) {
