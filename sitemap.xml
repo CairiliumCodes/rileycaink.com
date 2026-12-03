@@ -3,7 +3,10 @@
   <url>
     <loc>https://rileycaink.com/</loc>
   </url>
-  <url><loc>https://rileycaink.com/projects/</loc></url>
-  <url><loc>https://rileycaink.com/social/</loc></url>
-  <url><loc>https://projects.rileycaink.com/</loc></url>
+  <url>
+    <loc>https://rileycaink.com/social/</loc>
+  </url>
+  <url>
+    <loc>https://projects.rileycaink.com/</loc>
+  </url>
 </urlset>
