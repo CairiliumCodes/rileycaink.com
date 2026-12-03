@@ -5,13 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "index.html"
-      - "style.css"
-      - "script.js"
-      - "wrangler.toml"
-      - ".assetsignore"
-      - "worker/**"
-      - ".github/workflows/deploy.yml"
+      - "**"
   workflow_dispatch:
 
 permissions:
